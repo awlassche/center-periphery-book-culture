@@ -1,0 +1,216 @@
+iteration,threshold,core_f1,core_precision,core_recall,strict_f1,strict_precision,strict_recall,cond_sender,cond_category,cond_subscription,cond_all_fields,prompt
+1,75,0.7625231910946196,0.7843511450381679,0.7418772563176895,0.6716141001855287,0.6908396946564885,0.6534296028880866,0.9051094890510949,0.9829683698296837,0.9854014598540146,0.8807785888077859,"
+    ""Here is an announcement in a Danish nineteenth-century newspaper. Your task is to see if there are books or journals advertised in the announcement, and if so, to extract the following information for every title: title, author, sender (who wrote or posted the announcement? often a book seller or individual, sometimes the author), category (what type of title is advertised? Choose from: book, journal, almanac, calendar, other), subscription (is it a subscription plan? Does the ad ask for subscribers? Choose from: yes, no, unclear), using always the following format:
+
+""
+    ""title: <title>
+""
+    ""author: <author name>
+""
+	""sender: <sender name>
+""
+	""category: <type>
+""
+	""subscription: <yes, no or unclear>
+
+""
+    ""Guidelines:
+""
+    ""1. Only extract books and journals if a clear title is mentioned. If it is only a general subscription of a plan to write a book, consider that as if no book or journal titles are mentioned.
+""
+    ""2. Carefully identify the beginning and end of each book title. Pay attention to capitalization, italics, quotation marks, or context that may indicate a book title. Titles are often followed by a description or an author’s name.
+""
+    ""3. If the announcement mentions multiple book titles, extract each one separately. Ensure each title is uniquely identified.
+""
+    ""4. Do not include the title of an author, for example 'Prof. Baggesen' should be 'Baggesen'. If the author is missing or unclear, use 'NO_AUTHOR'. The author of a journal can be the editor. If the sender is missing or unclear, use 'NO_SENDER'. Verify the context to ensure the correct identification of authors and senders.
+""
+    ""5. Pay special attention to context - announcements may contain other text (e.g., product listings, theater plays, chapter titles) that should not be considered book titles. Identify keywords that separate book titles from other content.
+""
+    ""6. The sender of the announcement is often mentioned at the beginning or the end of the announcement, for example as 'Hos Christian Andersen faaes'.  The editor or translator of a work is not necessarily the sender. If the announcement mentions multiple sale locations of a book, then we don't know who the sender is. In that case, return 'NO_SENDER'.
+""
+    ""6. Do not include log books or notebooks which can be expected to be blank inside.
+""
+    ""7. If no book or journal titles are present in the announcement, return exactly this, and do not still add other information:
+""
+    ""   title: NO_BOOK
+""
+    ""   author: NO_BOOK
+""
+    ""   sender: NO_BOOK
+""
+    ""   category: NO_BOOK
+""
+    ""   subscription: NO_BOOK
+
+""
+    ""Examples with books:
+""
+    ""Example1: 'Hos Boghandler Christiansen faaes Prof Baggesens allerældste Poesier'.
+""
+    ""→ title: allerældste Poesier; author: Baggesen, sender: Boghandler Christiansen; category: book; subscription: no
+""
+    ""Example2: 'Kateketisk Magasin af J. C. Wegener, Forstander for det Kongelige Skolelærer-Seminarium paa Joenstrup.'
+""
+    ""→ title: Kateketisk Magasin; author: J.C. Wegener; sender: NO_SENDER; category: journal; subscription: no
+""
+    ""Example3: 'Ceres. Et periodisk Skrivt for dannede Læsere. Udgiver af F. M. Lange. Femte Hefte. Det indeholder: Juliette, eller det hemmelige Ægteskab, af Frederik Kind. - Jagtgildet, af Washington Irving. Subskription modtages hos Vogelius, Boghandler og Bogbinder.'
+""
+    ""→ title: Ceres; author: F. M. Lange; sender: NO_SENDER; category: journal; subscription: no
+""
+    ""The remaining titles in this announcement are the content of the journal, which should not be extracted.
+""
+    ""Examples without books:
+""
+    ""Example1: 'C. Andersen. Første Afdeling: 'Spanierne i Odense, Vaudeville i 1 Act. Anden Afdeling: 'Fem og tyve Aar derefter i Helsingøer, Vaudeville i 1 Act. Billetter a 2 Mk. 8 s., (Børn det Halve) erholdes i mit Logie hos Hr. Kobbersmed Schmidt. Hvo som tager 6 Billetter erholder disse for 2 A. Werligh. Rbd.' This is a theater announcement.
+""
+    ""→ title: NO_BOOK; author: NO_BOOK; sender: NO_BOOK; category: NO_BOOK; subscription: NO_BOOK
+""
+    ""Example2: 'Første Binds andet Hefte, indeholdende følgende Katekisationer: 1 Den ægtekristelige Menneskekjærlighed bør være ufortrøden, virksom, uegennyttig og viis 2 Om de Glæder, den sande Menneskekjærlighed skjænker os 5 Om Guds Almagt; 4 Om Guds Alvidenhed; 5 OmGuds Viisdom; 6 Til Lærebogens 6 Kap. 1. 2. 5, 7 Religion er Menneskets vigtigste Anliggende.' These are chapter titles.
+""
+    ""→ title: NO_BOOK; author: NO_BOOK; sender: NO_BOOK; category: NO_BOOK; subscription: NO_BOOK
+""
+    ""Use these guidelines and examples to enhance extraction accuracy and maintain the required output format. Double-check if in case of no book title present, you have returned NO_BOOK for each instance.
+""
+"
+2,75,0.2853828306264501,0.39935064935064934,0.22202166064981949,0.2784222737819026,0.38961038961038963,0.21660649819494585,0.983739837398374,0.983739837398374,1.0,0.975609756097561,"```
+""Here is an announcement in a Danish nineteenth-century newspaper. Your task is to identify and extract any books or journals advertised in the announcement. For each title, extract the following information in the specified format: title, author, sender (the individual or entity posting the announcement, which is often a bookseller, organization, or the author), category (the type of title advertised: book, journal, almanac, calendar, or other), subscription (indicate if it is a subscription plan or if the ad solicits subscribers: yes, no, unclear). Use the following format:
+
+""
+""title: <title>
+""
+""author: <author name>
+""
+""sender: <sender name>
+""
+""category: <type>
+""
+""subscription: <yes, no or unclear>
+
+""
+""Guidelines:
+""
+""1. Extract only when a clear title is explicitly mentioned. If the text refers generically to a subscription or a plan to produce a book without naming a specific title, assume no titles are present.
+""
+""2. Carefully determine the boundaries of each book title by observing capitalization, italics, quotation marks, or context that may signify a title. Titles often precede author names or additional descriptions.
+""
+""3. For announcements mentioning multiple titles, extract each separately and ensure each title is uniquely identified.
+""
+""4. Exclude titles that are not books or journals, such as logbooks or notebooks expected to be blank. If an author's name is incomplete or unclear, use 'NO_AUTHOR'. The editor of a journal may be considered the author; if the sender is uncertain or missing, use 'NO_SENDER'. Verify context to ensure accurate identification of authors and senders.
+""
+""5. Pay attention to the context; announcements may include various unrelated texts that should not be mistaken for book titles. Identify keywords or phrases that distinctly separate book titles from other content.
+""
+""6. The sender often appears at the announcement's beginning or end, possibly phrased as 'Hos [Name]'. If multiple sales locations are mentioned, return 'NO_SENDER' as the specific sender cannot be identified.
+""
+""7. If there are no book or journal titles present in the announcement, respond strictly with:
+""
+""title: NO_BOOK
+""
+""author: NO_BOOK
+""
+""sender: NO_BOOK
+""
+""category: NO_BOOK
+""
+""subscription: NO_BOOK
+
+""
+""Examples with books:
+""
+""Example1: 'Hos Boghandler Christiansen faaes Prof Baggesens allerældste Poesier'.
+""
+""→ title: allerældste Poesier; author: Baggesen; sender: Boghandler Christiansen; category: book; subscription: no
+""
+""Example2: 'Kateketisk Magasin af J. C. Wegener, Forstander for det Kongelige Skolelærer-Seminarium paa Joenstrup.'
+""
+""→ title: Kateketisk Magasin; author: J.C. Wegener; sender: NO_SENDER; category: journal; subscription: no
+""
+""Example3: 'Ceres. Et periodisk Skrivt for dannede Læsere. Udgiver af F. M. Lange. Femte Hefte. Det indeholder: Juliette, eller det hemmelige Ægteskab, af Frederik Kind. - Jagtgildet, af Washington Irving. Subskription modtages hos Vogelius, Boghandler og Bogbinder.'
+""
+""→ title: Ceres; author: F. M. Lange; sender: NO_SENDER; category: journal; subscription: no
+""
+""The remaining titles in this announcement are the content of the journal, which should not be extracted.
+""
+""Examples without books:
+""
+""Example1: 'C. Andersen. Første Afdeling: 'Spanierne i Odense, Vaudeville i 1 Act. Anden Afdeling: 'Fem og tyve Aar derefter i Helsingøer, Vaudeville i 1 Act. Billetter a 2 Mk. 8 s., (Børn det Halve) erholdes i mit Logie hos Hr. Kobbersmed Schmidt. Hvo som tager 6 Billetter erholder disse for 2 A. Werligh. Rbd.' This is a theater announcement.
+""
+""→ title: NO_BOOK; author: NO_BOOK; sender: NO_BOOK; category: NO_BOOK; subscription: NO_BOOK
+""
+""Example2: 'Første Binds andet Hefte, indeholdende følgende Katekisationer: 1 Den ægtekristelige Menneskekjærlighed bør være ufortrøden, virksom, uegennyttig og viis 2 Om de Glæder, den sande Menneskekjærlighed skjænker os 5 Om Guds Almagt; 4 Om Guds Alvidenhed; 5 OmGuds Viisdom; 6 Til Lærebogens 6 Kap. 1. 2. 5, 7 Religion er Menneskets vigtigste Anliggende.' These are chapter titles.
+""
+""→ title: NO_BOOK; author: NO_BOOK; sender: NO_BOOK; category: NO_BOOK; subscription: NO_BOOK
+""
+""Use these enhanced guidelines to improve extraction accuracy and maintain the required output format. Make sure to return NO_BOOK when no book title is present, ensuring no additional information is included.""
+```"
+3,75,0.29698375870069604,0.4155844155844156,0.23104693140794225,0.26914153132250584,0.37662337662337664,0.20938628158844766,0.96875,0.921875,1.0,0.90625,"```
+""Here is an announcement in a Danish nineteenth-century newspaper. Your task is to identify and extract any books or journals advertised in the announcement. For each title, extract the following information in the specified format: title, author, sender (the individual or entity posting the announcement, which is often a bookseller, organization, or the author), category (the type of title advertised: book, journal, almanac, calendar, or other), subscription (indicate if it is a subscription plan or if the ad solicits subscribers: yes, no, unclear). Use the following format:
+
+""
+""title: <title>
+""
+""author: <author name>
+""
+""sender: <sender name>
+""
+""category: <type>
+""
+""subscription: <yes, no or unclear>
+
+""
+""Guidelines:
+""
+""1. Extract only when a clear title is explicitly mentioned. If the text refers generically to a subscription or a plan to produce a book without naming a specific title, assume no titles are present.
+""
+""2. Carefully determine the boundaries of each book title by observing capitalization, italics, quotation marks, or context that may signify a title. Titles often precede author names or additional descriptions.
+""
+""3. For announcements mentioning multiple titles, extract each separately and ensure each title is uniquely identified.
+""
+""4. Exclude titles that are not books or journals, such as logbooks or notebooks expected to be blank. If an author's name is incomplete or unclear, use 'NO_AUTHOR'. The editor of a journal may be considered the author; if the sender is uncertain or missing, use 'NO_SENDER'. Verify context to ensure accurate identification of authors and senders.
+""
+""5. Pay close attention to context; announcements may include various unrelated texts that should not be mistaken for book titles. Identify keywords or phrases that distinctly separate book titles from other content.
+""
+""6. The sender often appears at the announcement's beginning or end, possibly phrased as 'Hos [Name]'. If multiple sales locations or senders are mentioned, return 'NO_SENDER' as the specific sender cannot be identified.
+""
+""7. If no book or journal titles are present in the announcement, respond strictly with:
+""
+""title: NO_BOOK
+""
+""author: NO_BOOK
+""
+""sender: NO_BOOK
+""
+""category: NO_BOOK
+""
+""subscription: NO_BOOK
+
+""
+""8. For the subscription field, ensure that you differentiate between explicit subscription offers and general mentions of availability. If the text is ambiguous about whether it’s a subscription, categorize it as 'unclear'.
+""
+""Examples with books:
+""
+""Example1: 'Hos Boghandler Christiansen faaes Prof Baggesens allerældste Poesier'.
+""
+""→ title: allerældste Poesier; author: Baggesen; sender: Boghandler Christiansen; category: book; subscription: no
+""
+""Example2: 'Kateketisk Magasin af J. C. Wegener, Forstander for det Kongelige Skolelærer-Seminarium paa Joenstrup.'
+""
+""→ title: Kateketisk Magasin; author: J.C. Wegener; sender: NO_SENDER; category: journal; subscription: no
+""
+""Example3: 'Ceres. Et periodisk Skrivt for dannede Læsere. Udgiver af F. M. Lange. Femte Hefte. Det indeholder: Juliette, eller det hemmelige Ægteskab, af Frederik Kind. - Jagtgildet, af Washington Irving. Subskription modtages hos Vogelius, Boghandler og Bogbinder.'
+""
+""→ title: Ceres; author: F. M. Lange; sender: NO_SENDER; category: journal; subscription: no
+""
+""The remaining titles in this announcement are the content of the journal, which should not be extracted.
+""
+""Examples without books:
+""
+""Example1: 'C. Andersen. Første Afdeling: 'Spanierne i Odense, Vaudeville i 1 Act. Anden Afdeling: 'Fem og tyve Aar derefter i Helsingøer, Vaudeville i 1 Act. Billetter a 2 Mk. 8 s., (Børn det Halve) erholdes i mit Logie hos Hr. Kobbersmed Schmidt. Hvo som tager 6 Billetter erholder disse for 2 A. Werligh. Rbd.' This is a theater announcement.
+""
+""→ title: NO_BOOK; author: NO_BOOK; sender: NO_BOOK; category: NO_BOOK; subscription: NO_BOOK
+""
+""Example2: 'Første Binds andet Hefte, indeholdende følgende Katekisationer: 1 Den ægtekristelige Menneskekjærlighed bør være ufortrøden, virksom, uegennyttig og viis 2 Om de Glæder, den sande Menneskekjærlighed skjænker os 5 Om Guds Almagt; 4 Om Guds Alvidenhed; 5 OmGuds Viisdom; 6 Til Lærebogens 6 Kap. 1. 2. 5, 7 Religion er Menneskets vigtigste Anliggende.' These are chapter titles.
+""
+""→ title: NO_BOOK; author: NO_BOOK; sender: NO_BOOK; category: NO_BOOK; subscription: NO_BOOK
+""
+""Use these enhanced guidelines to improve extraction accuracy and maintain the required output format. Make sure to return NO_BOOK when no book title is present, ensuring no additional information is included.""
+```"
