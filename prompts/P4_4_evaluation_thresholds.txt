@@ -1,0 +1,150 @@
+
+================================================================================
+THRESHOLD = 80  (core fuzzy + sender fuzzy)
+================================================================================
+
+--------------------------------------------------------------------------------
+CORE_MODE = title_author
+--------------------------------------------------------------------------------
+
+CORE (id exact + title fuzzy + author fuzzy)
+TP=389 FP=81 FN=165
+Precision: 0.828
+Recall:    0.702
+F1 Score:  0.760
+
+CONDITIONAL (given core matched)
+Sender      : 90.75% (353/389)
+Category    : 95.89% (373/389)
+Subscription: 98.71% (384/389)
+Author (diagnostic only): 98.97% (385/389)
+ALL fields   : 85.60% (333/389)
+
+STRICT (end-to-end)
+TP=333 FP=137 FN=221
+Precision: 0.709
+Recall:    0.601
+F1 Score:  0.650
+
+--------------------------------------------------------------------------------
+CORE_MODE = title_only
+--------------------------------------------------------------------------------
+
+CORE (id exact + title fuzzy; author ignored)
+TP=411 FP=59 FN=143
+Precision: 0.874
+Recall:    0.742
+F1 Score:  0.803
+
+CONDITIONAL (given core matched)
+Sender      : 90.75% (373/411)
+Category    : 95.62% (393/411)
+Subscription: 98.78% (406/411)
+Author (diagnostic only): 91.48% (376/411)
+ALL fields   : 85.40% (351/411)
+
+STRICT (end-to-end)
+TP=351 FP=119 FN=203
+Precision: 0.747
+Recall:    0.634
+F1 Score:  0.686
+
+================================================================================
+THRESHOLD = 70  (core fuzzy + sender fuzzy)
+================================================================================
+
+--------------------------------------------------------------------------------
+CORE_MODE = title_author
+--------------------------------------------------------------------------------
+
+CORE (id exact + title fuzzy + author fuzzy)
+TP=398 FP=72 FN=156
+Precision: 0.847
+Recall:    0.718
+F1 Score:  0.777
+
+CONDITIONAL (given core matched)
+Sender      : 90.95% (362/398)
+Category    : 95.98% (382/398)
+Subscription: 98.74% (393/398)
+Author (diagnostic only): 98.99% (394/398)
+ALL fields   : 85.93% (342/398)
+
+STRICT (end-to-end)
+TP=342 FP=128 FN=212
+Precision: 0.728
+Recall:    0.617
+F1 Score:  0.668
+
+--------------------------------------------------------------------------------
+CORE_MODE = title_only
+--------------------------------------------------------------------------------
+
+CORE (id exact + title fuzzy; author ignored)
+TP=417 FP=53 FN=137
+Precision: 0.887
+Recall:    0.753
+F1 Score:  0.814
+
+CONDITIONAL (given core matched)
+Sender      : 90.89% (379/417)
+Category    : 95.68% (399/417)
+Subscription: 98.80% (412/417)
+Author (diagnostic only): 91.61% (382/417)
+ALL fields   : 85.61% (357/417)
+
+STRICT (end-to-end)
+TP=357 FP=113 FN=197
+Precision: 0.760
+Recall:    0.644
+F1 Score:  0.697
+
+================================================================================
+THRESHOLD = 60  (core fuzzy + sender fuzzy)
+================================================================================
+
+--------------------------------------------------------------------------------
+CORE_MODE = title_author
+--------------------------------------------------------------------------------
+
+CORE (id exact + title fuzzy + author fuzzy)
+TP=412 FP=58 FN=142
+Precision: 0.877
+Recall:    0.744
+F1 Score:  0.805
+
+CONDITIONAL (given core matched)
+Sender      : 91.02% (375/412)
+Category    : 95.87% (395/412)
+Subscription: 98.79% (407/412)
+Author (diagnostic only): 97.57% (402/412)
+ALL fields   : 85.92% (354/412)
+
+STRICT (end-to-end)
+TP=354 FP=116 FN=200
+Precision: 0.753
+Recall:    0.639
+F1 Score:  0.691
+
+--------------------------------------------------------------------------------
+CORE_MODE = title_only
+--------------------------------------------------------------------------------
+
+CORE (id exact + title fuzzy; author ignored)
+TP=426 FP=44 FN=128
+Precision: 0.906
+Recall:    0.769
+F1 Score:  0.832
+
+CONDITIONAL (given core matched)
+Sender      : 90.85% (387/426)
+Category    : 95.77% (408/426)
+Subscription: 98.83% (421/426)
+Author (diagnostic only): 91.78% (391/426)
+ALL fields   : 85.68% (365/426)
+
+STRICT (end-to-end)
+TP=365 FP=105 FN=189
+Precision: 0.777
+Recall:    0.659
+F1 Score:  0.713
