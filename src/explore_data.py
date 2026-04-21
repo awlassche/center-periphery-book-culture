@@ -67,3 +67,12 @@ for category, group in df.groupby("category", dropna=False):
 # %% Rows without any author info
 no_author = df["full_name"].isna()
 print(f"{no_author.sum():,} rows have no full_name")
+
+# %%
+books = df[df["category"] == "book"]
+
+print(books["clean_title"].isna().sum())
+print(books["clean_title"].value_counts(dropna=False).head(20))
+print(books['clean_title'].nunique(dropna=True))
+
+# %%
