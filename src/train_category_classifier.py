@@ -18,11 +18,11 @@ for _font_path in [
 plt.rcParams["font.family"] = "Roboto Condensed"
 
 CATEGORY_COLORS = {
-    "Agriculture, household and artisanship": "#C2B748",
+    "Agriculture, household and practical arts": "#C2B748",
     "Almanacs and other light readings":      "#E9D758",
     "Education and Bildung":                  "#FAF2BA",
-    "History, philosophy and biographies":    "#297373",                        #"#1E5252",
-    "Law, politics and government":           "#4FA5A5",
+    "History, geography and philosophy":     "#297373",                        #"#1E5252",
+    "Law, politics and public affairs":           "#4FA5A5",
     "Literature and personal writings":       "#B3DCDC",
     "Music":                                  "#CC6942",
     "Religion, theology and psalms":          "#FF8552",
@@ -129,13 +129,17 @@ df["category"] = df["category"].replace({"Poetry": "Literature and personal writ
 
 # Create one category for Geography, Medicinal Sciences, Physics, Astronomy, Chemistry, Mathematics
 df["category"] = df["category"].replace({
-    "Geography": "History, philosophy and biographies",
-    "Medicinal Sciences": "Agriculture, household and artisanship",
+    "Geography": "History, geography and philosophy",
+    "Medicinal Sciences": "Agriculture, household and practical arts",
     "Physics": "Education and Bildung", # or History etc, or Education etc
     "Astronomy": "Education and Bildung", # or History etc or Education etc
     "Chemistry": "Education and Bildung", # or History etc or Education etc
     "Mathematics": "Education and Bildung", # or History etc or Education etc
     "Biology": "Education and Bildung", # or History etc or Education etc
+    "Agriculture, household and artisanship": "Agriculture, household and practical arts",  
+    "History, philosophy and biographies": "History, geography and philosophy",
+    "Law, politics and government": "Law, politics and public affairs"
+
 })
 
 # Cap each category at 200 samples
@@ -256,8 +260,8 @@ for cat, grp in lc_df.groupby("category"):
 
 ax.set_xlabel("Training samples for this category")
 ax.set_ylabel("F1 score")
-ax.set_title("Learning curve — F1 per category (5-fold StratifiedGroupKFold)")
-ax.legend(bbox_to_anchor=(1.01, 1), loc="upper left", fontsize=8)
+#ax.set_title("Learning curve — F1 per category (5-fold StratifiedGroupKFold)")
+ax.legend(title='Category', bbox_to_anchor=(1.01, 1), loc="upper left", fontsize=8, frameon=False)
 ax.set_ylim(0, 1)
 ax.grid(True, alpha=0.3)
 plt.tight_layout()
@@ -325,7 +329,7 @@ ax1.set_xlabel("Confidence bin")
 ax1.set_xticks(binned.index)
 ax1.set_xticklabels([str(b) for b in binned["bin"]], rotation=45, ha="right", fontsize=7)
 
-ax1.set_title("Calibration: confidence vs. accuracy (5-fold CV)")
+#ax1.set_title("Calibration: confidence vs. accuracy (5-fold CV)")
 lines1, labels1 = ax1.get_legend_handles_labels()
 lines2, labels2 = ax2.get_legend_handles_labels()
 leg = ax1.legend(lines1 + lines2, labels1 + labels2, loc="upper left")
@@ -336,6 +340,15 @@ plt.show()
 
 # Print summary table
 print(binned[["bin", "accuracy", "count"]].to_string(index=False))
+
+# %% Save model components for later use (vectorizer and classifier)
+import joblib
+
+CV_MODEL_PATH = "../models/category_classifier_cv.joblib"
+vectorizer.fit(X)
+clf.fit(vectorizer.transform(X), y)
+joblib.dump({"vectorizer": vectorizer, "clf": clf, "classes": clf.classes_}, CV_MODEL_PATH)
+print(f"CV model saved to '{CV_MODEL_PATH}'.")
 
 # %% Train final model on all data (use this for predicting the 80k sheet)
 import joblib
