@@ -72,6 +72,8 @@ books["town"]            = books["newspaper"].map(lambda x: NEWSPAPER_META.get(x
 # Replace Unknown category with 'Untagged' for better visualization
 books["category_predicted"] = books["category_predicted"].replace("Unknown", "Untagged")
 
+books[["date", "town", "category_predicted"]].to_csv("../data/books_for_r.csv", index=False)
+
 n_rows          = len(books)
 n_unique_titles = books["clean_title"].nunique(dropna=True)
 n_unique_combos = books.dropna(subset=["clean_title"]).drop_duplicates(subset=["full_name", "clean_title"]).shape[0]
