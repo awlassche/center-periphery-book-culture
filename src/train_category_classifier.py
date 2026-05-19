@@ -31,12 +31,10 @@ CATEGORY_COLORS = {
     "Unknown":                                "#FFE1D6",
 }
 
-CREDENTIALS_FILE        = "../../credentials.json"
-TRAINING_SPREADSHEET_ID = "1igymklPp-oZaOSsBC8Dog7P5xTsqYkgGL0Z3GK0bx2U"
-TRAINING_SHEET_1        = "without_duplicates"
-TRAINING_SHEET_2        = "theatre_music_poems"
-TRAINING_SHEET_3        = "extra_gold"
-TRAINING_SHEET_4        = "random_sample_confidence_check"
+CREDENTIALS_FILE  = "../../credentials.json"   # only needed for annotation pipeline cells below
+SPREADSHEET_ID    = "1f_uY1KrAxTghfCwcw6eilDmUufqlggsUyDJIcQYDtvM"  # idem
+HF_DATASET_ID     = "chcaa/danish-book-ads"
+TRAINING_DATA_DIR = "../data/training"
 
 VALID_CATEGORIES = {
     "Agriculture, household and artisanship",
@@ -62,44 +60,28 @@ VALID_CATEGORIES = {
     "Biology",
 }
 
-# %% Load training data
-from google.oauth2.service_account import Credentials
-import gspread
+# %% Load training data from local CSVs (download once with download_sheets.py)
+import os
 
-def sheet_to_df(gc, spreadsheet_id, sheet_name):
-    ws  = gc.open_by_key(spreadsheet_id).worksheet(sheet_name)
-    raw = ws.get_all_values()
-    # Deduplicate column names in case the sheet has repeated headers
-    seen = {}
-    cols = []
-    for c in raw[0]:
-        if c in seen:
-            seen[c] += 1
-            cols.append(f"{c}.{seen[c]}")
-        else:
-            seen[c] = 0
-            cols.append(c)
-    d   = pd.DataFrame(raw[1:], columns=cols)
-    d   = d.apply(lambda col: col.str.strip() if col.dtype == object else col)
+def load_csv(filename):
+    path = os.path.join(TRAINING_DATA_DIR, filename)
+    d = pd.read_csv(path, dtype=str)
+    d = d.apply(lambda col: col.str.strip() if col.dtype == object else col)
     d.replace("", pd.NA, inplace=True)
-    print(f"  '{sheet_name}': {len(d):,} rows, columns: {list(d.columns)}")
+    print(f"  '{filename}': {len(d):,} rows")
     return d
 
-scopes = ["https://www.googleapis.com/auth/spreadsheets"]
-creds  = Credentials.from_service_account_file(CREDENTIALS_FILE, scopes=scopes)
-gc     = gspread.authorize(creds)
-
 df = pd.concat([
-    sheet_to_df(gc, TRAINING_SPREADSHEET_ID, TRAINING_SHEET_1),
-    sheet_to_df(gc, TRAINING_SPREADSHEET_ID, TRAINING_SHEET_2),
-    sheet_to_df(gc, TRAINING_SPREADSHEET_ID, TRAINING_SHEET_3),
+    load_csv("without_duplicates.csv"),
+    load_csv("theatre_music_poems.csv"),
+    load_csv("extra_gold.csv"),
 ], ignore_index=True)
 
-# %% (Optional) Add TRAINING_SHEET_4: gold-checked confidence sample
+# %% (Optional) Add gold-checked confidence sample
 # 'correct'==TRUE  → use category_predicted
 # 'correct'==FALSE → use category_correct
 # 'correct'==empty → skip
-sheet4_raw = sheet_to_df(gc, TRAINING_SPREADSHEET_ID, TRAINING_SHEET_4)
+sheet4_raw = load_csv("random_sample_confidence_check.csv")
 sheet4_raw["correct_upper"] = sheet4_raw["correct"].fillna("").str.strip().str.upper()
 sheet4_true  = sheet4_raw[sheet4_raw["correct_upper"] == "TRUE"].copy()
 sheet4_true["category"] = sheet4_true["category_predicted"]
@@ -141,11 +123,6 @@ df["category"] = df["category"].replace({
     "Law, politics and government": "Law, politics and public affairs"
 
 })
-
-# Cap each category at 200 samples
-# df = df.groupby("category", group_keys=False).apply(
-    # lambda g: g.sample(min(len(g), 200), random_state=42)
-# )
 
 print(f"Training rows: {len(df):,}")
 print()
@@ -388,21 +365,18 @@ for title, pred, conf in zip(test_titles, test_pred, test_proba):
     print(f"  {title!r:50s}  →  {pred}  ({conf:.0%})")
 
 
-# %% Sanity-check: 50 random 'book' titles from the Google Sheet
-SPREADSHEET_ID   = "1f_uY1KrAxTghfCwcw6eilDmUufqlggsUyDJIcQYDtvM"
-SHEET_NAME       = "books_only_with_split_author_names"
-
+# %% Sanity-check: 50 random 'book' titles from the dataset
+from datasets import load_dataset
 from google.oauth2.service_account import Credentials
 import gspread
 
-scopes   = ["https://www.googleapis.com/auth/spreadsheets"]
-creds    = Credentials.from_service_account_file(CREDENTIALS_FILE, scopes=scopes)
-gc       = gspread.authorize(creds)
-ws       = gc.open_by_key(SPREADSHEET_ID).worksheet(SHEET_NAME)
-raw      = ws.get_all_values()
-sheet_df = pd.DataFrame(raw[1:], columns=raw[0])
-sheet_df = sheet_df.apply(lambda col: col.str.strip() if col.dtype == object else col)
+sheet_df = load_dataset(HF_DATASET_ID, split="train").to_pandas()
 sheet_df.replace("", pd.NA, inplace=True)
+
+# Set up gspread for the annotation pipeline cells below
+scopes = ["https://www.googleapis.com/auth/spreadsheets"]
+creds  = Credentials.from_service_account_file(CREDENTIALS_FILE, scopes=scopes)
+gc     = gspread.authorize(creds)
 
 sample_df = (
     sheet_df[
@@ -786,11 +760,9 @@ ax.set_title("Confidence scores — random sample (TRUE / FALSE)")
 plt.tight_layout()
 plt.show()
 
-# %% Histogram of confidence distribution in books_only_with_split_author_names
-hist_ws  = gc.open_by_key(SPREADSHEET_ID).worksheet(SHEET_NAME)
-hist_raw = hist_ws.get_all_values()
-hist_df  = pd.DataFrame(hist_raw[1:], columns=hist_raw[0])
-hist_df  = hist_df.apply(lambda col: col.str.strip() if col.dtype == object else col)
+# %% Histogram of confidence distribution in the dataset
+hist_df = load_dataset(HF_DATASET_ID, split="train").to_pandas()
+hist_df = hist_df.apply(lambda col: col.str.strip() if col.dtype == object else col)
 
 hist_df["confidence_num"] = (
     hist_df["confidence"]

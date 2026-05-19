@@ -4,8 +4,7 @@ import matplotlib.pyplot as plt
 import matplotlib.font_manager as fm
 import matplotlib.ticker as mticker
 import seaborn as sns
-import gspread
-from google.oauth2.service_account import Credentials
+from datasets import load_dataset
 
 for _font_path in [
     "/Users/au711514/Library/Fonts/RobotoCondensed-Regular.ttf",
@@ -41,20 +40,12 @@ NEWSPAPER_META = {
     "viborg":      ("Viborg",        "Viborger Samler",                      "Viborg",     3100),
 }
 
-CREDENTIALS_FILE = "../../credentials.json"
-SPREADSHEET_ID   = "1f_uY1KrAxTghfCwcw6eilDmUufqlggsUyDJIcQYDtvM"
-SHEET_NAME       = "books_only_with_split_author_names"
+COPENHAGEN = "Copenhagen"
 
-# %% Load sheet
-scopes = ["https://www.googleapis.com/auth/spreadsheets"]
-creds  = Credentials.from_service_account_file(CREDENTIALS_FILE, scopes=scopes)
-gc     = gspread.authorize(creds)
+HF_DATASET_ID = "awlassche/danish-book-ads"
 
-ws  = gc.open_by_key(SPREADSHEET_ID).worksheet(SHEET_NAME)
-raw = ws.get_all_values()
-
-df = pd.DataFrame(raw[1:], columns=raw[0])
-df = df.apply(lambda col: col.str.strip() if col.dtype == object else col)
+# %% Load dataset from Hugging Face
+df = load_dataset(HF_DATASET_ID, split="train").to_pandas()
 df.replace("", pd.NA, inplace=True)
 
 print(f"Loaded {len(df):,} rows × {len(df.columns)} columns")
@@ -106,8 +97,6 @@ for cat, grp in books.groupby("category_predicted", dropna=True):
     print(top.to_string())
 
 # %% 0.1 Share of book ads among all ads per newspaper
-from datasets import load_dataset
-
 ads_ds = load_dataset("awlassche/danish-newspaper-ads", split="train")
 ads_df = ads_ds.to_pandas()
 
@@ -271,7 +260,7 @@ for a in cross_smooth.index:
         dist_matrix.loc[a, b] = entropy(cross_smooth.loc[a], cross_smooth.loc[b])
 
 # Define custom colormap from yellow to teal
-custom_cmap = LinearSegmentedColormap.from_list("yellow_to_teal", ["#FFE1D6", "#CC6942"])
+custom_cmap = LinearSegmentedColormap.from_list("yellow_to_teal", ["white", "#FF8552"])
 
 fig, ax = plt.subplots(figsize=(7, 5))
 im = ax.imshow(dist_matrix.values.astype(float), cmap=custom_cmap, vmin=0)
@@ -760,6 +749,7 @@ reach_overlap = reach_base[
 ].copy()
 
 title_towns = reach_overlap.groupby("author_title")["town"].apply(set)
+non_cph_towns = sorted(t for t in reach_overlap["town"].dropna().unique() if t != COPENHAGEN)
 
 cph_titles = set(title_towns[title_towns.apply(lambda t: COPENHAGEN in t)].index)
 
@@ -796,6 +786,65 @@ for town in sorted(non_cph_towns):
     cph_never_in_town = cph_titles - town_set
     pct = len(cph_never_in_town) / len(cph_titles) * 100 if cph_titles else 0
     print(f"{town:<15} {len(cph_titles):>12,} {len(cph_never_in_town):>15,} {pct:>7.1f}%")
+
+# %% 2j. Town-to-town overlap heatmap (asymmetric)
+# Cell [row=A, col=B] = % of town A's unique author_title combos that also appear in town B
+
+overlap_base = reach_overlap.dropna(subset=["clean_title", "town"]).copy()
+
+town_sets = {
+    town: set(overlap_base.loc[overlap_base["town"] == town, "author_title"])
+    for town in sorted(overlap_base["town"].dropna().unique())
+}
+
+town_order = sorted(town_sets.keys())
+overlap_matrix = pd.DataFrame(index=town_order, columns=town_order, dtype=float)
+for town_a in town_order:
+    for town_b in town_order:
+        set_a = town_sets[town_a]
+        overlap_matrix.loc[town_a, town_b] = (
+            len(set_a & town_sets[town_b]) / len(set_a) * 100 if set_a else 0.0
+        )
+
+import copy
+
+n_towns = len(town_order)
+
+# NaN on diagonal → colormap renders it black; no annotation
+disp = overlap_matrix.copy()
+for t in town_order:
+    disp.loc[t, t] = np.nan
+
+cmap_diag = copy.copy(custom_cmap)
+cmap_diag.set_bad("white")
+
+annot_str = pd.DataFrame(
+    [[f"{overlap_matrix.iloc[i, j]:.0f}%" if i != j else "" for j in range(n_towns)] for i in range(n_towns)],
+    index=town_order, columns=town_order,
+)
+
+fig, ax = plt.subplots(figsize=(8, 6))
+sns.heatmap(
+    disp,
+    ax=ax,
+    cmap=cmap_diag,
+    vmin=0, vmax=50,
+    annot=annot_str,
+    fmt="",
+    annot_kws={"size": 12},
+    linewidths=0.7,
+    linecolor="white",
+    cbar_kws={"label": "Share of Town A's titles also advertised in Town B (%)"},
+)
+ax.set_ylabel("Town A (advertising)")
+ax.set_xlabel("Town B (overlapping)")
+ax.set_xticklabels(ax.get_xticklabels(), rotation=45, ha="center", fontsize=12)
+ax.set_yticklabels(ax.get_yticklabels(), fontsize=12, rotation=0)
+for spine in ax.spines.values():
+    spine.set_visible(False)
+plt.tight_layout()
+plt.savefig("../figs/town_overlap_heatmap.pdf", bbox_inches="tight")
+plt.show()
 
 # %% 3. Longevity: time between first and last advertisement
 
