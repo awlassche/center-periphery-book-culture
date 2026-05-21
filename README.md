@@ -70,8 +70,8 @@ The extracted and classified dataset will be made available upon acceptance.
 │   └── push_gold_to_hub.py                     <- Push the gold/predicted dataset to HuggingFace Hub.
 │
 ├── notebooks/
-│   ├── find_book_ads.ipynb                     <- Retrieve book advertisement pages from Mediestream.
-│   ├── get_announcements.ipynb                 <- Parse and segment advertisement blocks.
+│   ├── find_book_ads.ipynb                     <- Detect book advertisements from announcements dataset.
+│   ├── get_announcements.ipynb                 <- Create subcorpus with announcements.
 │   ├── get_titles_with_api.ipynb               <- Extract titles and authors via LLM API.
 │   └── train_book_ads_classifier.ipynb         <- Train and evaluate the category classifier interactively.
 │
