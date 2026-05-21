@@ -1,5 +1,7 @@
 # Beyond the center-periphery divide: a multi-level model of nineteenth-century book culture
 
+<a href="https://chc.au.dk"><img src="https://github.com/centre-for-humanities-computing/intra/raw/main/images/onboarding/CHC_logo-turquoise-full-name.png" width="25%" align="right"/></a>
+
 ###
 
 This repository contains code for data extraction, cleaning, classification, and analysis for the paper:
@@ -22,7 +24,7 @@ This repository contains code for data extraction, cleaning, classification, and
 
 ## Data & paper 📝
 
-The extracted and classified dataset is available at [HuggingFace](https://huggingface.co/datasets/[anonymized]/danish-book-ads).
+The extracted and classified dataset will be made available upon acceptance.
 
 
 ## Project Organization 🏗️
